@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>Meu Treino Pro</title>
+  <link rel="manifest" href="manifest.json" />
+  <style>
+    :root{
+      --bg:#08111f;
+      --card:#0f172a;
+      --card2:#111c34;
+      --text:#e5eefc;
+      --muted:#9fb0cc;
+      --accent:#22c55e;
+      --accent2:#38bdf8;
+      --danger:#ef4444;
+      --warn:#f59e0b;
+      --border:rgba(255,255,255,.08);
+      --shadow:0 10px 30px rgba(0,0,0,.28);
+      --radius:20px;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,Arial,sans-serif;
+      background:linear-gradient(180deg,#07101d,#0b1326 35%,#08111f);
+      color:var(--text);
+      min-height:100vh;
+    }
+    .wrap{max-width:860px;margin:0 auto;padding:18px 16px 120px}
+    .hero{
+      background:linear-gradient(135deg,rgba(56,189,248,.18),rgba(34,197,94,.18));
+      border:1px solid var(--border);
+      box-shadow:var(--shadow);
+      border-radius:28px;
+      padding:20px;
+      position:sticky;
+      top:10px;
+      backdrop-filter: blur(10px);
+      z-index:2;
+    }
+    h1{margin:0 0 6px;font-size:28px}
+    .sub{color:var(--muted);font-size:14px;line-height:1.45}
+    .grid{display:grid;gap:14px;margin-top:14px}
+    .card{
+      background:linear-gradient(180deg,var(--card),var(--card2));
+      border:1px solid var(--border);
+      border-radius:var(--radius);
+      padding:16px;
+      box-shadow:var(--shadow);
+    }
+    .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+    .pill{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--border);border-radius:999px;padding:8px 12px;color:var(--muted);background:rgba(255,255,255,.03);font-size:13px}
+    .todayTitle{font-size:22px;margin:0 0 8px}
+    .small{color:var(--muted);font-size:13px}
+    .sectionTitle{font-size:18px;margin:0 0 12px}
+    ul{margin:10px 0 0 18px;padding:0}
+    li{margin:6px 0;line-height:1.45}
+    .btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+    button{
+      border:none;border-radius:14px;padding:12px 14px;font-weight:700;cursor:pointer;
+      background:linear-gradient(135deg,var(--accent),#16a34a);color:#06210f;box-shadow:var(--shadow)
+    }
+    button.alt{background:linear-gradient(135deg,var(--accent2),#2563eb);color:#04121b}
+    button.ghost{background:rgba(255,255,255,.04);color:var(--text);border:1px solid var(--border)}
+    input, textarea{
+      width:100%;margin-top:8px;background:rgba(255,255,255,.03);color:var(--text);border:1px solid var(--border);
+      border-radius:14px;padding:12px;font:inherit
+    }
+    textarea{min-height:90px;resize:vertical}
+    .check{display:flex;align-items:flex-start;gap:10px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.05)}
+    .check:last-child{border-bottom:none}
+    .check input{width:auto;transform:translateY(3px)}
+    .progressBar{height:12px;background:rgba(255,255,255,.08);border-radius:999px;overflow:hidden;margin-top:10px}
+    .progressFill{height:100%;width:0%;background:linear-gradient(90deg,var(--accent2),var(--accent));transition:.25s}
+    .tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px}
+    .tab{padding:10px;border-radius:12px;background:rgba(255,255,255,.04);text-align:center;color:var(--muted);font-size:13px;border:1px solid var(--border)}
+    .tab.active{background:rgba(56,189,248,.15);color:var(--text)}
+    .days{display:grid;gap:10px}
+    .dayCard{padding:14px;border-radius:16px;background:rgba(255,255,255,.03);border:1px solid var(--border)}
+    .dayCard h4{margin:0 0 8px}
+    .muted{color:var(--muted)}
+    .footerNav{
+      position:fixed;left:0;right:0;bottom:0;padding:12px 14px calc(12px + env(safe-area-inset-bottom));
+      background:rgba(8,17,31,.82);backdrop-filter:blur(12px);border-top:1px solid var(--border)
+    }
+    .footerNav .row{justify-content:space-between}
+    .stat{flex:1;min-width:140px}
+    .big{font-size:26px;font-weight:800}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="hero">
+      <h1>Meu Treino Pro</h1>
+      <div class="sub">Rotina com treino, dieta agressiva, checklist e acompanhamento manual. Abra no navegador e adicione à tela inicial do iPhone.</div>
+      <div class="row" style="margin-top:10px">
+        <span class="pill" id="todayPill">Hoje</span>
+        <span class="pill">Meta: 85 → 60 kg</span>
+        <span class="pill">Terça: descanso</span>
+      </div>
+    </div>
+
+    <div class="grid">
+      <section class="card">
+        <h2 class="todayTitle" id="todayTitle"></h2>
+        <div class="small" id="todayTime"></div>
+        <div class="tabs">
+          <div class="tab active">Hoje</div>
+          <div class="tab">Treino</div>
+          <div class="tab">Dieta</div>
+          <div class="tab">Progresso</div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h3 class="sectionTitle">Treino do dia</h3>
+        <div id="workout"></div>
+      </section>
+
+      <section class="card">
+        <h3 class="sectionTitle">Dieta do dia</h3>
+        <div id="diet"></div>
+      </section>
+
+      <section class="card">
+        <h3 class="sectionTitle">Checklist</h3>
+        <div id="checklist"></div>
+        <div class="progressBar"><div class="progressFill" id="progressFill"></div></div>
+        <div class="small" id="progressText" style="margin-top:8px">0% concluído</div>
+      </section>
+
+      <section class="card">
+        <h3 class="sectionTitle">Peso e evolução</h3>
+        <div class="row">
+          <div class="stat"><div class="small">Peso atual</div><div class="big" id="currentWeight">--</div></div>
+          <div class="stat"><div class="small">Faltam</div><div class="big" id="remaining">--</div></div>
+        </div>
+        <input id="weightInput" type="number" step="0.1" placeholder="Digite seu peso atual em kg" />
+        <div class="btns">
+          <button onclick="saveWeight()">Salvar peso</button>
+          <button class="ghost" onclick="clearWeight()">Limpar</button>
+        </div>
+        <div class="small" id="weightLog" style="margin-top:10px"></div>
+      </section>
+
+      <section class="card">
+        <h3 class="sectionTitle">Semana completa</h3>
+        <div class="days" id="weekView"></div>
+      </section>
+
+      <section class="card">
+        <h3 class="sectionTitle">Resumo para me mandar</h3>
+        <textarea id="summary"></textarea>
+        <div class="btns">
+          <button class="alt" onclick="buildSummary()">Gerar resumo</button>
+          <button class="ghost" onclick="copySummary()">Copiar</button>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <div class="footerNav">
+    <div class="row">
+      <button class="ghost" onclick="window.scrollTo({top:0,behavior:'smooth'})">Início</button>
+      <button class="ghost" onclick="alert('No iPhone: Compartilhar → Adicionar à Tela de Início')">Instalar</button>
+    </div>
+  </div>
+
+<script>
+const plan = {
+  1: {
+    name: 'Segunda — Perna + Velocidade',
+    time: '16:30–17:30',
+    workout: [
+      'Agachamento — 4x12',
+      'Afundo búlgaro — 3x10 cada perna',
+      'Ponte de glúteo — 3x15',
+      'Panturrilha — 4x15',
+      'Agachamento com salto — 3x8',
+      'Sprint: 6x20m + 4x40m'
+    ],
+    diet: [
+      'Café da manhã: iogurte + 2 ovos + 1 fruta',
+      'Almoço: arroz + feijão + proteína + salada',
+      'Pré-treino: tapioca + 2 ovos',
+      'Pós-treino: 1 dose de whey com água',
+      'Jantar: proteína + legumes'
+    ]
+  },
+  2: {
+    name: 'Terça — Descanso / agressivo',
+    time: 'Recuperação',
+    workout: [
+      'Alongamento leve 10–15 min',
+      'Caminhada opcional 15–20 min',
+      'Foco em dormir bem e hidratar'
+    ],
+    diet: [
+      'Café da manhã: iogurte + 2 ovos',
+      'Almoço: proteína + salada + feijão, sem arroz',
+      'Lanche: iogurte ou fruta',
+      'Jantar: proteína + legumes, sem carbo',
+      'Ceia: opcional e leve'
+    ]
+  },
+  3: {
+    name: 'Quarta — Superior + Piscina',
+    time: '14:30–15:30',
+    workout: [
+      'Flexão — 4x10',
+      'Flexão diamante — 3x8',
+      'Prancha — 3x30s',
+      'Abdominal — 3x15',
+      'Burpee — 3x10',
+      'Piscina 4m: 12 tiros ida e volta + 3x10 impulsos na parede'
+    ],
+    diet: [
+      'Café da manhã: iogurte + fruta + aveia',
+      'Almoço: normal',
+      'Pré-treino: iogurte + banana',
+      'Pós-treino: whey',
+      'Jantar: proteína + legumes'
+    ]
+  },
+  4: {
+    name: 'Quinta — Futebol leve + técnica',
+    time: '16:00–17:00',
+    workout: [
+      'Zigue-zague — 4x',
+      'Mudança de direção — 3x',
+      'Passe na parede — 10 min',
+      'Controle de bola — 10 min'
+    ],
+    diet: [
+      'Café da manhã: iogurte + ovos',
+      'Almoço: proteína + salada + feijão, pouco ou nenhum arroz',
+      'Lanche: fruta ou iogurte',
+      'Jantar: proteína + legumes, sem carbo'
+    ]
+  },
+  5: {
+    name: 'Sexta — Superior + Piscina',
+    time: '16:30–17:30',
+    workout: [
+      'Flexão — 4x12',
+      'Tríceps banco — 3x10',
+      'Prancha lateral — 3x30s',
+      'Piscina: corrida na água 3x1 min',
+      'Saltos 3x10',
+      'Pernada 3x30s'
+    ],
+    diet: [
+      'Café da manhã: iogurte + ovos + fruta',
+      'Almoço: normal',
+      'Pré-treino: tapioca + ovos',
+      'Pós-treino: whey',
+      'Jantar: proteína + legumes'
+    ]
+  },
+  6: {
+    name: 'Sábado — HIIT forte',
+    time: 'Horário livre',
+    workout: [
+      'Agachamento com salto — 4x8',
+      'Afundo — 3x10',
+      'HIIT: 30s burpee + 30s descanso + 30s corrida, por 10–15 min'
+    ],
+    diet: [
+      'Café da manhã: iogurte + ovos + fruta',
+      'Almoço: normal',
+      'Pré-treino: tapioca + ovos',
+      'Pós-treino: whey',
+      'Jantar: proteína + legumes'
+    ]
+  },
+  0: {
+    name: 'Domingo — Futebol',
+    time: 'Horário do jogo/treino',
+    workout: [
+      'Jogo ou treino leve',
+      'Finalização',
+      'Controle de bola'
+    ],
+    diet: [
+      'Café da manhã: iogurte + fruta',
+      'Almoço: normal',
+      'Pré-jogo: banana ou iogurte',
+      'Jantar: proteína + legumes'
+    ]
+  }
+};
+
+const defaultChecks = [
+  'Bebi 2–3L de água',
+  'Segui a dieta do dia',
+  'Fiz o treino do dia',
+  'Não comi besteira',
+  'Dormirei bem hoje'
+];
+
+const day = new Date().getDay();
+const today = plan[day];
+const dateFmt = new Date().toLocaleDateString('pt-BR',{weekday:'long', day:'2-digit', month:'long'});
+document.getElementById('todayTitle').textContent = today.name;
+document.getElementById('todayTime').textContent = dateFmt + ' • ' + today.time;
+document.getElementById('todayPill').textContent = today.name.split(' — ')[0];
+
+document.getElementById('workout').innerHTML = '<ul>' + today.workout.map(i=>`<li>${i}</li>`).join('') + '</ul>';
+document.getElementById('diet').innerHTML = '<ul>' + today.diet.map(i=>`<li>${i}</li>`).join('') + '</ul>';
+
+const checklistEl = document.getElementById('checklist');
+const storageKey = 'meuTreinoProChecks_' + day;
+const savedChecks = JSON.parse(localStorage.getItem(storageKey) || '[]');
+defaultChecks.forEach((item, idx) => {
+  const checked = savedChecks.includes(idx);
+  const row = document.createElement('label');
+  row.className = 'check';
+  row.innerHTML = `<input type="checkbox" ${checked ? 'checked' : ''} data-idx="${idx}"><span>${item}</span>`;
+  checklistEl.appendChild(row);
+});
+
+function updateProgress(){
+  const boxes = [...document.querySelectorAll('#checklist input[type="checkbox"]')];
+  const done = boxes.filter(b=>b.checked).map(b=>Number(b.dataset.idx));
+  localStorage.setItem(storageKey, JSON.stringify(done));
+  const pct = Math.round((done.length / boxes.length) * 100);
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('progressText').textContent = pct + '% concluído';
+}
+checklistEl.addEventListener('change', updateProgress);
+updateProgress();
+
+function saveWeight(){
+  const input = document.getElementById('weightInput');
+  const val = parseFloat(input.value.replace(',','.'));
+  if (isNaN(val)) return;
+  const log = JSON.parse(localStorage.getItem('meuTreinoWeightLog') || '[]');
+  log.push({date:new Date().toLocaleDateString('pt-BR'), weight:val});
+  localStorage.setItem('meuTreinoWeightLog', JSON.stringify(log));
+  renderWeight();
+  input.value = '';
+}
+function clearWeight(){
+  localStorage.removeItem('meuTreinoWeightLog');
+  renderWeight();
+}
+function renderWeight(){
+  const log = JSON.parse(localStorage.getItem('meuTreinoWeightLog') || '[]');
+  const last = log[log.length-1];
+  document.getElementById('currentWeight').textContent = last ? last.weight.toFixed(1)+' kg' : '--';
+  document.getElementById('remaining').textContent = last ? Math.max(0,(last.weight-60)).toFixed(1)+' kg' : '--';
+  document.getElementById('weightLog').textContent = log.length ? log.map(x=>`${x.date}: ${x.weight} kg`).join(' • ') : 'Nenhum peso salvo ainda';
+}
+renderWeight();
+
+const weekView = document.getElementById('weekView');
+[1,2,3,4,5,6,0].forEach(d => {
+  const box = document.createElement('div');
+  box.className = 'dayCard';
+  box.innerHTML = `<h4>${plan[d].name}</h4><div class="muted">${plan[d].time}</div><div style="margin-top:8px"><strong>Treino:</strong> ${plan[d].workout[0]}${plan[d].workout[1] ? ' • '+plan[d].workout[1] : ''}</div><div style="margin-top:6px"><strong>Dieta:</strong> ${plan[d].diet[0]}</div>`;
+  weekView.appendChild(box);
+});
+
+function buildSummary(){
+  const log = JSON.parse(localStorage.getItem('meuTreinoWeightLog') || '[]');
+  const last = log[log.length-1];
+  const boxes = [...document.querySelectorAll('#checklist input[type="checkbox"]')];
+  const done = boxes.filter(b=>b.checked).length;
+  const text = `Resumo de hoje\nDia: ${today.name}\nChecklist: ${done}/${boxes.length}\nPeso atual: ${last ? last.weight + ' kg' : 'não registrado'}\nTreino: ${today.workout.join('; ')}\nDieta: ${today.diet.join('; ')}`;
+  document.getElementById('summary').value = text;
+}
+function copySummary(){
+  const area = document.getElementById('summary');
+  area.select();
+  document.execCommand('copy');
+}
+
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('service-worker.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
